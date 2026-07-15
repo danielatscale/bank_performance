@@ -1,0 +1,904 @@
+{
+  "openmetadata_version": "1.12.10",
+  "service": "atscale-sales-demo",
+  "database": "BANK_ENTERPRISE_PERFORMANCE",
+  "glossary_terms": {
+    "Account Count": "Number of open deposit accounts as of the snapshot. Semi-additive point-in-time count; do not sum across months.",
+    "Accounts Closed": "Deposit accounts closed during the period; the primary attrition signal. Additive period flow.",
+    "Accounts Opened": "New deposit accounts opened during the period. Additive period flow.",
+    "Average Daily Balance": "Mean daily ledger balance across the month for a deposit account group. Semi-additive; used for interest and profitability analysis.",
+    "Commitment Amount": "Total committed credit on a CRE/C&I facility as of the snapshot. Semi-additive balance; do not sum across snapshots.",
+    "Current Loan Balance": "Outstanding principal on a consumer loan as of the current month. As-of state per loan, not a monthly roll-forward.",
+    "Customer Segment": "Relationship segmentation. Consumer: Mass Market, Mass Affluent, Private / HNW, Small Business. Commercial: Middle Market, Corporate, Institutional.",
+    "Delinquency Status": "As-of bucket for a consumer loan: Current, 30 DPD, 60 DPD, 90+ DPD.",
+    "End-of-Month Balance": "Deposit ledger balance as of the month-end snapshot date. Semi-additive: valid to sum across branches, products, and segments within a snapshot, but never across snapshot dates. Read as-of the latest snapshot.",
+    "Interest Expense": "Interest paid on deposits during the month. Additive period flow.",
+    "Interest Income": "Interest income accrued on a facility during the month. Additive period flow.",
+    "Interest Rate": "Note rate on a consumer loan, in percent. Ratio; average across loans, never sum.",
+    "Line of Business": "KeyBank reporting line of business: Retail Deposits, Consumer Lending, Commercial Payments, Commercial Real Estate, Middle Market Lending. Rolls up to segment (Consumer Bank / Commercial Bank).",
+    "Loan Amount Originated": "Principal booked at loan origination. Additive; recognized in the origination month.",
+    "Loan Vintage": "Origination year-month (YYYY-MM) cohort of a loan; used for vintage delinquency curves.",
+    "Loan-to-Value": "Loan principal divided by collateral value at origination, as a ratio. Average, never sum.",
+    "Net Interest Margin (bps)": "Net interest margin in basis points for a facility. Ratio; aggregate with average, never sum.",
+    "Non-Performing": "Flag indicating a facility is non-performing (typically Substandard/Doubtful and/or non-accrual).",
+    "Outstanding Balance": "Drawn balance on a facility as of the snapshot. Semi-additive balance; read as-of snapshot.",
+    "Payment Fee Revenue": "Treasury-management and payments fee revenue earned in the activity month. Additive period flow.",
+    "Payment Volume": "Dollar value of payments processed in the activity month. Additive period flow.",
+    "Region": "KeyBank geographic region conformed across all lines of business: Great Lakes, Northeast, Pacific, Rocky Mountains.",
+    "Regulatory Classification": "Supervisory credit classification: Pass, Criticized, or Classified. Classified plus non-accrual drives non-performing analysis.",
+    "Transaction Count": "Number of payment transactions in the activity month. Additive period flow.",
+    "Undrawn Amount": "Committed but undrawn credit as of the snapshot (commitment minus outstanding). Semi-additive."
+  },
+  "tables": [
+    {
+      "name": "dim_branch",
+      "description": "Branch dimension; ~1,000 branches, each belonging to a market. Snowflakes to dim_market via market_id.",
+      "tags": [
+        "Conformed",
+        "Dimension"
+      ],
+      "columns": [
+        {
+          "name": "branch_id",
+          "type": "bigint",
+          "description": "Branch key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "branch_name",
+          "type": "varchar",
+          "description": "Branch name.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "branch_type",
+          "type": "varchar",
+          "description": "Financial Center, In-Store, or Private Bank Office.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "market_id",
+          "type": "bigint",
+          "description": "Market this branch belongs to.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "state",
+          "type": "varchar",
+          "description": "Branch state.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "region",
+          "type": "varchar",
+          "description": "Branch region.",
+          "tags": [],
+          "glossary_term": ""
+        }
+      ]
+    },
+    {
+      "name": "dim_customer",
+      "description": "Conformed customer dimension; 58,000 customers (50,000 consumer + 8,000 commercial). Consumer vs Commercial customer_type; segment, industry_vertical and revenue_band curated for commercial.",
+      "tags": [
+        "Conformed",
+        "Dimension",
+        "PII"
+      ],
+      "columns": [
+        {
+          "name": "customer_id",
+          "type": "bigint",
+          "description": "Customer key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "customer_key",
+          "type": "varchar",
+          "description": "Business customer key.",
+          "tags": [
+            "PII"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "customer_name",
+          "type": "varchar",
+          "description": "Customer name.",
+          "tags": [
+            "PII"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "customer_type",
+          "type": "varchar",
+          "description": "Consumer or Commercial.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "segment",
+          "type": "varchar",
+          "description": "",
+          "tags": [],
+          "glossary_term": "Customer Segment"
+        },
+        {
+          "name": "industry_vertical",
+          "type": "varchar",
+          "description": "Commercial industry vertical; 'N/A' for consumer.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "revenue_band",
+          "type": "varchar",
+          "description": "Commercial annual-revenue band; 'N/A' for consumer.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "region",
+          "type": "varchar",
+          "description": "Customer region.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "state",
+          "type": "varchar",
+          "description": "Customer state.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "acquisition_date",
+          "type": "date",
+          "description": "Date the customer relationship began.",
+          "tags": [],
+          "glossary_term": ""
+        }
+      ]
+    },
+    {
+      "name": "dim_date",
+      "description": "Conformed calendar date dimension spanning 2023-07-01 to 2026-06-30. is_month_end flags the snapshot dates used by the balance facts.",
+      "tags": [
+        "Conformed",
+        "Dimension"
+      ],
+      "columns": [
+        {
+          "name": "date_id",
+          "type": "date",
+          "description": "Calendar date (primary key).",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "day_of_week",
+          "type": "bigint",
+          "description": "Day of week (1-7).",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "day_name",
+          "type": "varchar",
+          "description": "Day name.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "day_of_month",
+          "type": "bigint",
+          "description": "Day of month.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "month_num",
+          "type": "bigint",
+          "description": "Month number (1-12).",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "month_name",
+          "type": "varchar",
+          "description": "Month name.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "year_month",
+          "type": "varchar",
+          "description": "Year-month label (YYYY-MM).",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "quarter_num",
+          "type": "bigint",
+          "description": "Calendar quarter number.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "quarter_name",
+          "type": "varchar",
+          "description": "Quarter label, e.g. 'Q1 2024'.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "year_num",
+          "type": "bigint",
+          "description": "Calendar year.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "is_weekend",
+          "type": "boolean",
+          "description": "True on Saturday/Sunday.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "is_month_end",
+          "type": "boolean",
+          "description": "True on month-end snapshot dates.",
+          "tags": [],
+          "glossary_term": ""
+        }
+      ]
+    },
+    {
+      "name": "dim_line_of_business",
+      "description": "Conformed line-of-business dimension. Rolls LOB up to Consumer Bank / Commercial Bank segment.",
+      "tags": [
+        "Conformed",
+        "Dimension"
+      ],
+      "columns": [
+        {
+          "name": "lob_id",
+          "type": "bigint",
+          "description": "Line-of-business key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "lob_name",
+          "type": "varchar",
+          "description": "",
+          "tags": [],
+          "glossary_term": "Line of Business"
+        },
+        {
+          "name": "segment",
+          "type": "varchar",
+          "description": "Consumer Bank or Commercial Bank.",
+          "tags": [],
+          "glossary_term": ""
+        }
+      ]
+    },
+    {
+      "name": "dim_market",
+      "description": "Conformed geographic market dimension. region -> state -> market across the bank's 15-state footprint.",
+      "tags": [
+        "Conformed",
+        "Dimension"
+      ],
+      "columns": [
+        {
+          "name": "market_id",
+          "type": "bigint",
+          "description": "Market key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "market_name",
+          "type": "varchar",
+          "description": "Metro market name.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "state",
+          "type": "varchar",
+          "description": "US state (15-state footprint).",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "region",
+          "type": "varchar",
+          "description": "",
+          "tags": [],
+          "glossary_term": "Region"
+        }
+      ]
+    },
+    {
+      "name": "dim_product",
+      "description": "Conformed product dimension across all four lines of business. product_category groups products; snowflakes to dim_line_of_business via lob_id.",
+      "tags": [
+        "Conformed",
+        "Dimension"
+      ],
+      "columns": [
+        {
+          "name": "product_id",
+          "type": "bigint",
+          "description": "Product key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "product_name",
+          "type": "varchar",
+          "description": "Product display name.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "product_category",
+          "type": "varchar",
+          "description": "Product category, e.g. Checking, Mortgage, Home Equity, Card, CRE, C&I.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "line_of_business",
+          "type": "varchar",
+          "description": "Line of business name.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "lob_id",
+          "type": "bigint",
+          "description": "Line-of-business key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        }
+      ]
+    },
+    {
+      "name": "dim_risk_rating",
+      "description": "Regulatory credit risk-rating dimension. rating_grade rolls up to regulatory_class (Pass/Criticized/Classified); is_nonperforming flags NPLs.",
+      "tags": [
+        "Conformed",
+        "Dimension"
+      ],
+      "columns": [
+        {
+          "name": "risk_rating_id",
+          "type": "bigint",
+          "description": "Risk-rating key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "rating_grade",
+          "type": "varchar",
+          "description": "Rating grade, 1-3 Strong through 9 Doubtful.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "regulatory_class",
+          "type": "varchar",
+          "description": "",
+          "tags": [],
+          "glossary_term": "Regulatory Classification"
+        },
+        {
+          "name": "is_nonperforming",
+          "type": "boolean",
+          "description": "",
+          "tags": [],
+          "glossary_term": "Non-Performing"
+        }
+      ]
+    },
+    {
+      "name": "fact_deposit_snapshot",
+      "description": "Retail Deposits (Consumer Bank). Monthly snapshot at branch x deposit-product x customer-segment. Balances are semi-additive; opened/closed/interest are additive period flows.",
+      "tags": [
+        "Confidential",
+        "Fact",
+        "Snapshot"
+      ],
+      "columns": [
+        {
+          "name": "deposit_snapshot_id",
+          "type": "bigint",
+          "description": "Snapshot row key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "snapshot_date",
+          "type": "date",
+          "description": "Month-end snapshot date.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "branch_id",
+          "type": "bigint",
+          "description": "Branch key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "market_id",
+          "type": "bigint",
+          "description": "Market key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "product_id",
+          "type": "bigint",
+          "description": "Deposit product key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "customer_segment",
+          "type": "varchar",
+          "description": "Degenerate segment: Mass Market, Mass Affluent, Private / HNW, Small Business.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "eom_balance",
+          "type": "numeric",
+          "description": "",
+          "tags": [
+            "Measure",
+            "semi-additive"
+          ],
+          "glossary_term": "End-of-Month Balance"
+        },
+        {
+          "name": "avg_daily_balance",
+          "type": "numeric",
+          "description": "",
+          "tags": [
+            "Measure",
+            "semi-additive"
+          ],
+          "glossary_term": "Average Daily Balance"
+        },
+        {
+          "name": "account_count",
+          "type": "bigint",
+          "description": "",
+          "tags": [
+            "Measure",
+            "semi-additive"
+          ],
+          "glossary_term": "Account Count"
+        },
+        {
+          "name": "accounts_opened",
+          "type": "bigint",
+          "description": "",
+          "tags": [
+            "Measure",
+            "additive-flow"
+          ],
+          "glossary_term": "Accounts Opened"
+        },
+        {
+          "name": "accounts_closed",
+          "type": "bigint",
+          "description": "",
+          "tags": [
+            "Measure",
+            "additive-flow"
+          ],
+          "glossary_term": "Accounts Closed"
+        },
+        {
+          "name": "interest_expense_mtd",
+          "type": "numeric",
+          "description": "",
+          "tags": [
+            "Measure",
+            "additive-flow"
+          ],
+          "glossary_term": "Interest Expense"
+        }
+      ]
+    },
+    {
+      "name": "fact_loan_facility_snapshot",
+      "description": "CRE + Middle Market Lending (Commercial Bank). Monthly snapshot per facility. commitment/outstanding/undrawn are semi-additive; interest_income_mtd is an additive flow; nim_bps is a ratio.",
+      "tags": [
+        "Confidential",
+        "Fact",
+        "Snapshot"
+      ],
+      "columns": [
+        {
+          "name": "facility_snapshot_id",
+          "type": "bigint",
+          "description": "Facility snapshot row key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "snapshot_date",
+          "type": "date",
+          "description": "Month-end snapshot date.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "facility_id",
+          "type": "bigint",
+          "description": "Degenerate facility key.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "customer_id",
+          "type": "bigint",
+          "description": "Commercial borrower key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "product_id",
+          "type": "bigint",
+          "description": "Facility product key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "lob_id",
+          "type": "bigint",
+          "description": "Line-of-business key (CRE vs Middle Market).",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "risk_rating_id",
+          "type": "bigint",
+          "description": "Risk-rating key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "commitment_amount",
+          "type": "numeric",
+          "description": "",
+          "tags": [
+            "Measure",
+            "semi-additive"
+          ],
+          "glossary_term": "Commitment Amount"
+        },
+        {
+          "name": "outstanding_balance",
+          "type": "numeric",
+          "description": "",
+          "tags": [
+            "Measure",
+            "semi-additive"
+          ],
+          "glossary_term": "Outstanding Balance"
+        },
+        {
+          "name": "undrawn_amount",
+          "type": "numeric",
+          "description": "",
+          "tags": [
+            "Measure",
+            "semi-additive"
+          ],
+          "glossary_term": "Undrawn Amount"
+        },
+        {
+          "name": "interest_income_mtd",
+          "type": "numeric",
+          "description": "",
+          "tags": [
+            "Measure",
+            "additive-flow"
+          ],
+          "glossary_term": "Interest Income"
+        },
+        {
+          "name": "nim_bps",
+          "type": "double",
+          "description": "",
+          "tags": [
+            "Measure",
+            "ratio"
+          ],
+          "glossary_term": "Net Interest Margin bps"
+        },
+        {
+          "name": "is_nonperforming",
+          "type": "boolean",
+          "description": "",
+          "tags": [],
+          "glossary_term": "Non-Performing"
+        }
+      ]
+    },
+    {
+      "name": "fact_loan_origination",
+      "description": "Consumer Lending (Consumer Bank). One row per loan booked (mortgage, HELOC, home-equity, indirect auto/marine). delinquency_status and current_balance are as-of the current month.",
+      "tags": [
+        "Confidential",
+        "Fact",
+        "Transaction"
+      ],
+      "columns": [
+        {
+          "name": "loan_id",
+          "type": "bigint",
+          "description": "Loan key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "origination_date",
+          "type": "date",
+          "description": "Loan origination date.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "customer_id",
+          "type": "bigint",
+          "description": "Borrower key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "branch_id",
+          "type": "bigint",
+          "description": "Originating branch key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "market_id",
+          "type": "bigint",
+          "description": "Market key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "product_id",
+          "type": "bigint",
+          "description": "Loan product key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "loan_amount",
+          "type": "numeric",
+          "description": "",
+          "tags": [
+            "Measure",
+            "additive"
+          ],
+          "glossary_term": "Loan Amount Originated"
+        },
+        {
+          "name": "current_balance",
+          "type": "numeric",
+          "description": "",
+          "tags": [
+            "Measure",
+            "semi-additive"
+          ],
+          "glossary_term": "Current Loan Balance"
+        },
+        {
+          "name": "interest_rate_pct",
+          "type": "double",
+          "description": "",
+          "tags": [
+            "Measure",
+            "ratio"
+          ],
+          "glossary_term": "Interest Rate"
+        },
+        {
+          "name": "term_months",
+          "type": "bigint",
+          "description": "Loan term in months.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "fico_band",
+          "type": "varchar",
+          "description": "FICO band at origination.",
+          "tags": [],
+          "glossary_term": ""
+        },
+        {
+          "name": "ltv",
+          "type": "double",
+          "description": "",
+          "tags": [
+            "Measure",
+            "ratio"
+          ],
+          "glossary_term": "Loan-to-Value"
+        },
+        {
+          "name": "vintage",
+          "type": "varchar",
+          "description": "",
+          "tags": [],
+          "glossary_term": "Loan Vintage"
+        },
+        {
+          "name": "delinquency_status",
+          "type": "varchar",
+          "description": "",
+          "tags": [],
+          "glossary_term": "Delinquency Status"
+        },
+        {
+          "name": "days_past_due",
+          "type": "bigint",
+          "description": "Days past due as-of current month.",
+          "tags": [],
+          "glossary_term": ""
+        }
+      ]
+    },
+    {
+      "name": "fact_payment_transaction",
+      "description": "Commercial Payments (Commercial Bank). Monthly aggregate at commercial-client x payments-product. All measures are additive period flows.",
+      "tags": [
+        "Confidential",
+        "Fact",
+        "Monthly"
+      ],
+      "columns": [
+        {
+          "name": "payment_id",
+          "type": "bigint",
+          "description": "Payment activity row key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "activity_month",
+          "type": "date",
+          "description": "First day of the activity month.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "customer_id",
+          "type": "bigint",
+          "description": "Commercial client key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "product_id",
+          "type": "bigint",
+          "description": "Payments product key.",
+          "tags": [
+            "Dimension-Key"
+          ],
+          "glossary_term": ""
+        },
+        {
+          "name": "transaction_count",
+          "type": "bigint",
+          "description": "",
+          "tags": [
+            "Measure",
+            "additive"
+          ],
+          "glossary_term": "Transaction Count"
+        },
+        {
+          "name": "payment_volume_usd",
+          "type": "numeric",
+          "description": "",
+          "tags": [
+            "Measure",
+            "additive"
+          ],
+          "glossary_term": "Payment Volume"
+        },
+        {
+          "name": "fee_revenue_usd",
+          "type": "numeric",
+          "description": "",
+          "tags": [
+            "Measure",
+            "additive"
+          ],
+          "glossary_term": "Payment Fee Revenue"
+        }
+      ]
+    }
+  ]
+}

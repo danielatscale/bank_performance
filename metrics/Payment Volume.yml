@@ -1,0 +1,10 @@
+unique_name: Payment Volume
+object_type: metric
+label: Payment Volume
+description: Dollar value of payments processed in the activity month. Additive period
+  flow.
+dataset: fact_payment_transaction
+column: payment_volume_usd
+calculation_method: sum
+unrelated_dimensions_handling: repeat
+format: $#,##0

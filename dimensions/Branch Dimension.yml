@@ -1,0 +1,63 @@
+unique_name: Branch Dimension
+object_type: dimension
+label: Branch Dimension
+type: standard
+description: Branch/market/region rollup. dim_branch snowflakes to dim_market via
+  market_id.
+hierarchies:
+- unique_name: Branch Hierarchy
+  label: Branch Hierarchy
+  description: Region > State > Market > Branch.
+  levels:
+  - unique_name: Region
+  - unique_name: State
+  - unique_name: Market
+  - unique_name: Branch
+    secondary_attributes:
+    - unique_name: Branch Type
+      label: Branch Type
+      description: Financial Center, In-Store, or Private Bank Office.
+      dataset: dim_branch
+      name_column: branch_type
+      key_columns:
+      - branch_id
+level_attributes:
+- unique_name: Region
+  label: Region
+  description: 'KeyBank geographic region conformed across all lines of business:
+    Great Lakes, Northeast, Pacific, Rocky Mountains.'
+  dataset: dim_market
+  name_column: region
+  key_columns:
+  - region
+- unique_name: State
+  label: State
+  description: State within region.
+  dataset: dim_market
+  name_column: state
+  key_columns:
+  - state
+- unique_name: Market
+  label: Market
+  description: Bank market.
+  is_unique_key: true
+  dataset: dim_market
+  name_column: market_name
+  key_columns:
+  - market_id
+- unique_name: Branch
+  label: Branch
+  description: Individual branch.
+  is_unique_key: true
+  dataset: dim_branch
+  name_column: branch_name
+  key_columns:
+  - branch_id
+relationships:
+- from:
+    dataset: dim_branch
+    join_columns:
+    - market_id
+  to:
+    level: Market
+  type: snowflake

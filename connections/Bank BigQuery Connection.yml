@@ -1,0 +1,6 @@
+unique_name: Bank BigQuery Connection
+object_type: connection
+label: Bank BigQuery Connection
+as_connection: BigQuery
+database: atscale-sales-demo
+schema: BANK_ENTERPRISE_PERFORMANCE

@@ -1,0 +1,38 @@
+unique_name: dim_customer
+object_type: dataset
+label: dim_customer
+description: Conformed customer dimension; 58,000 customers (50,000 consumer + 8,000
+  commercial). Consumer vs Commercial customer_type; segment, industry_vertical and
+  revenue_band curated for commercial.
+connection_id: Bank BigQuery Connection
+table: dim_customer
+columns:
+- name: customer_id
+  data_type: long
+  description: Customer key.
+- name: customer_key
+  data_type: string
+  description: Business customer key.
+- name: customer_name
+  data_type: string
+  description: Customer name.
+- name: customer_type
+  data_type: string
+  description: Consumer or Commercial.
+- name: segment
+  data_type: string
+- name: industry_vertical
+  data_type: string
+  description: Commercial industry vertical; 'N/A' for consumer.
+- name: revenue_band
+  data_type: string
+  description: Commercial annual-revenue band; 'N/A' for consumer.
+- name: region
+  data_type: string
+  description: Customer region.
+- name: state
+  data_type: string
+  description: Customer state.
+- name: acquisition_date
+  data_type: date
+  description: Date the customer relationship began.

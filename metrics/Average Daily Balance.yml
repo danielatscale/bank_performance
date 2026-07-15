@@ -1,0 +1,14 @@
+unique_name: Average Daily Balance
+object_type: metric
+label: Average Daily Balance
+description: Mean daily ledger balance across the month for a deposit account group.
+  Semi-additive; used for interest and profitability analysis.
+dataset: fact_deposit_snapshot
+column: avg_daily_balance
+calculation_method: sum
+unrelated_dimensions_handling: repeat
+semi_additive:
+  position: last
+  relationships:
+  - fact_deposit_snapshot_Snapshot_Date
+format: $#,##0

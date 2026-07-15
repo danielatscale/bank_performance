@@ -1,0 +1,9 @@
+unique_name: Loan Amount Originated Prior Year
+object_type: metric_calc
+label: Loan Amount Originated Prior Year
+description: Origination volume, same period prior year (Origination role-play).
+expression: CASE WHEN ISEMPTY([Measures].[Loan Amount Originated]) THEN NULL ELSE
+  (ParallelPeriod([Origination Date Dimension].[Origination Date Hierarchy].[Origination
+  Year], 1, [Origination Date Dimension].[Origination Date Hierarchy].CurrentMember),
+  [Measures].[Loan Amount Originated]) END
+format: $#,##0

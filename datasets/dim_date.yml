@@ -1,0 +1,48 @@
+unique_name: dim_date
+object_type: dataset
+label: dim_date
+description: Conformed calendar date dimension spanning 2023-07-01 to 2026-06-30.
+  is_month_end flags the snapshot dates used by the balance facts.
+connection_id: Bank BigQuery Connection
+table: dim_date
+columns:
+- name: date_id
+  data_type: date
+  description: Calendar date (primary key).
+- name: day_of_week
+  data_type: long
+  description: Day of week (1-7).
+- name: day_name
+  data_type: string
+  description: Day name.
+- name: day_of_month
+  data_type: long
+  description: Day of month.
+- name: month_num
+  data_type: long
+  description: Month number (1-12).
+- name: month_name
+  data_type: string
+  description: Month name.
+- name: year_month
+  data_type: string
+  description: Year-month label (YYYY-MM).
+- name: quarter_num
+  data_type: long
+  description: Calendar quarter number.
+- name: quarter_name
+  data_type: string
+  description: Quarter label, e.g. 'Q1 2024'.
+- name: year_num
+  data_type: long
+  description: Calendar year.
+- name: is_weekend
+  data_type: boolean
+  description: True on Saturday/Sunday.
+- name: is_month_end
+  data_type: boolean
+  description: True on month-end snapshot dates.
+- name: prior_year_num
+  data_type: long
+  sql: year_num - 1
+  description: Prior calendar year number; supports ParallelPeriod prior-year calcs.

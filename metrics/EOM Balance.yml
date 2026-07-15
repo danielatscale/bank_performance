@@ -1,0 +1,15 @@
+unique_name: EOM Balance
+object_type: metric
+label: EOM Balance
+description: 'Deposit ledger balance as of the month-end snapshot date. Semi-additive:
+  valid to sum across branches, products, and segments within a snapshot, but never
+  across snapshot dates. Read as-of the latest snapshot.'
+dataset: fact_deposit_snapshot
+column: eom_balance
+calculation_method: sum
+unrelated_dimensions_handling: repeat
+semi_additive:
+  position: last
+  relationships:
+  - fact_deposit_snapshot_Snapshot_Date
+format: $#,##0

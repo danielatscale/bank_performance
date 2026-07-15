@@ -1,0 +1,20 @@
+unique_name: Customer Segment Dim
+object_type: dimension
+label: Customer Segment
+description: 'Relationship segmentation. Consumer: Mass Market, Mass Affluent, Private
+  / HNW, Small Business. Commercial: Middle Market, Corporate, Institutional.'
+is_degenerate: true
+hierarchies:
+- unique_name: Customer Segment Dim Hierarchy
+  label: Customer Segment Dim Hierarchy
+  levels:
+  - unique_name: Customer Segment Dim
+level_attributes:
+- unique_name: Customer Segment Dim
+  label: Customer Segment
+  description: 'Relationship segmentation. Consumer: Mass Market, Mass Affluent, Private
+    / HNW, Small Business. Commercial: Middle Market, Corporate, Institutional.'
+  dataset: fact_deposit_snapshot
+  name_column: customer_segment
+  key_columns:
+  - customer_segment

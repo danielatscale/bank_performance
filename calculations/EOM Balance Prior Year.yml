@@ -1,0 +1,8 @@
+unique_name: EOM Balance Prior Year
+object_type: metric_calc
+label: EOM Balance Prior Year
+description: EOM Balance, same snapshot month prior year (Snapshot role-play).
+expression: CASE WHEN ISEMPTY([Measures].[EOM Balance]) THEN NULL ELSE (ParallelPeriod([Snapshot
+  Date Dimension].[Snapshot Date Hierarchy].[Snapshot Year], 1, [Snapshot Date Dimension].[Snapshot
+  Date Hierarchy].CurrentMember), [Measures].[EOM Balance]) END
+format: $#,##0

@@ -1,0 +1,9 @@
+unique_name: Accounts Opened
+object_type: metric
+label: Accounts Opened
+description: New deposit accounts opened during the period. Additive period flow.
+dataset: fact_deposit_snapshot
+column: accounts_opened
+calculation_method: sum
+unrelated_dimensions_handling: repeat
+format: '#,##0'

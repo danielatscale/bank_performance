@@ -1,0 +1,179 @@
+unique_name: bank_enterprise_performance
+object_type: model
+label: Bank Enterprise Performance
+visible: true
+description: 'Multi-fact enterprise performance model: deposits, consumer lending,
+  commercial payments, CRE/C&I facilities.'
+relationships:
+- unique_name: fact_deposit_snapshot_Snapshot_Date
+  from:
+    dataset: fact_deposit_snapshot
+    join_columns:
+    - snapshot_date
+  to:
+    dimension: Date Dimension
+    level: Date
+  role_play: Snapshot {0}
+- unique_name: fact_deposit_snapshot_Branch
+  from:
+    dataset: fact_deposit_snapshot
+    join_columns:
+    - branch_id
+  to:
+    dimension: Branch Dimension
+    level: Branch
+- unique_name: fact_deposit_snapshot_Product
+  from:
+    dataset: fact_deposit_snapshot
+    join_columns:
+    - product_id
+  to:
+    dimension: Product Dimension
+    level: Product
+- unique_name: fact_loan_origination_Origination_Date
+  from:
+    dataset: fact_loan_origination
+    join_columns:
+    - origination_date
+  to:
+    dimension: Date Dimension
+    level: Date
+  role_play: Origination {0}
+- unique_name: fact_loan_origination_Customer
+  from:
+    dataset: fact_loan_origination
+    join_columns:
+    - customer_id
+  to:
+    dimension: Customer Dimension
+    level: Customer Name
+- unique_name: fact_loan_origination_Branch
+  from:
+    dataset: fact_loan_origination
+    join_columns:
+    - branch_id
+  to:
+    dimension: Branch Dimension
+    level: Branch
+- unique_name: fact_loan_origination_Product
+  from:
+    dataset: fact_loan_origination
+    join_columns:
+    - product_id
+  to:
+    dimension: Product Dimension
+    level: Product
+- unique_name: fact_payment_transaction_Activity_Date
+  from:
+    dataset: fact_payment_transaction
+    join_columns:
+    - activity_month
+  to:
+    dimension: Date Dimension
+    level: Date
+  role_play: Activity {0}
+- unique_name: fact_payment_transaction_Customer
+  from:
+    dataset: fact_payment_transaction
+    join_columns:
+    - customer_id
+  to:
+    dimension: Customer Dimension
+    level: Customer Name
+- unique_name: fact_payment_transaction_Product
+  from:
+    dataset: fact_payment_transaction
+    join_columns:
+    - product_id
+  to:
+    dimension: Product Dimension
+    level: Product
+- unique_name: fact_loan_facility_snapshot_Snapshot_Date
+  from:
+    dataset: fact_loan_facility_snapshot
+    join_columns:
+    - snapshot_date
+  to:
+    dimension: Date Dimension
+    level: Date
+  role_play: Snapshot {0}
+- unique_name: fact_loan_facility_snapshot_Customer
+  from:
+    dataset: fact_loan_facility_snapshot
+    join_columns:
+    - customer_id
+  to:
+    dimension: Customer Dimension
+    level: Customer Name
+- unique_name: fact_loan_facility_snapshot_Product
+  from:
+    dataset: fact_loan_facility_snapshot
+    join_columns:
+    - product_id
+  to:
+    dimension: Product Dimension
+    level: Product
+- unique_name: fact_loan_facility_snapshot_Risk_Rating
+  from:
+    dataset: fact_loan_facility_snapshot
+    join_columns:
+    - risk_rating_id
+  to:
+    dimension: Risk Rating Dimension
+    level: Rating Grade
+metrics:
+- unique_name: EOM Balance
+  folder: Deposit Metrics
+- unique_name: Average Daily Balance
+  folder: Deposit Metrics
+- unique_name: Account Count
+  folder: Deposit Metrics
+- unique_name: Accounts Opened
+  folder: Deposit Metrics
+- unique_name: Accounts Closed
+  folder: Deposit Metrics
+- unique_name: Interest Expense
+  folder: Deposit Metrics
+- unique_name: Loan Amount Originated
+  folder: Lending Metrics
+- unique_name: Current Loan Balance
+  folder: Lending Metrics
+- unique_name: Interest Rate
+  folder: Lending Metrics
+- unique_name: Loan to Value
+  folder: Lending Metrics
+- unique_name: Transaction Count
+  folder: Payments Metrics
+- unique_name: Payment Volume
+  folder: Payments Metrics
+- unique_name: Payment Fee Revenue
+  folder: Payments Metrics
+- unique_name: Commitment Amount
+  folder: Facility Metrics
+- unique_name: Outstanding Balance
+  folder: Facility Metrics
+- unique_name: Undrawn Amount
+  folder: Facility Metrics
+- unique_name: Interest Income
+  folder: Facility Metrics
+- unique_name: Net Interest Margin (bps)
+  folder: Facility Metrics
+- unique_name: Non-Performing Facility Count
+  folder: Facility Metrics
+- unique_name: EOM Balance Prior Year
+  folder: Time Intelligence
+- unique_name: EOM Balance YTD
+  folder: Time Intelligence
+- unique_name: Payment Volume Prior Year
+  folder: Time Intelligence
+- unique_name: Payment Volume YTD
+  folder: Time Intelligence
+- unique_name: Loan Amount Originated Prior Year
+  folder: Time Intelligence
+- unique_name: Outstanding Balance Prior Year
+  folder: Time Intelligence
+dimensions:
+- Customer Segment Dim
+- Delinquency Status
+- Loan Vintage
+- FICO Band

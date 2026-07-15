@@ -1,0 +1,10 @@
+unique_name: Loan Amount Originated
+object_type: metric
+label: Loan Amount Originated
+description: Principal booked at loan origination. Additive; recognized in the origination
+  month.
+dataset: fact_loan_origination
+column: loan_amount
+calculation_method: sum
+unrelated_dimensions_handling: repeat
+format: $#,##0

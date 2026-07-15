@@ -1,0 +1,40 @@
+unique_name: fact_deposit_snapshot
+object_type: dataset
+label: fact_deposit_snapshot
+description: Retail Deposits (Consumer Bank). Monthly snapshot at branch x deposit-product
+  x customer-segment. Balances are semi-additive; opened/closed/interest are additive
+  period flows.
+connection_id: Bank BigQuery Connection
+table: fact_deposit_snapshot
+columns:
+- name: deposit_snapshot_id
+  data_type: long
+  description: Snapshot row key.
+- name: snapshot_date
+  data_type: date
+  description: Month-end snapshot date.
+- name: branch_id
+  data_type: long
+  description: Branch key.
+- name: market_id
+  data_type: long
+  description: Market key.
+- name: product_id
+  data_type: long
+  description: Deposit product key.
+- name: customer_segment
+  data_type: string
+  description: 'Degenerate segment: Mass Market, Mass Affluent, Private / HNW, Small
+    Business.'
+- name: eom_balance
+  data_type: decimal
+- name: avg_daily_balance
+  data_type: decimal
+- name: account_count
+  data_type: long
+- name: accounts_opened
+  data_type: long
+- name: accounts_closed
+  data_type: long
+- name: interest_expense_mtd
+  data_type: decimal

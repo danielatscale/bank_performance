@@ -1,0 +1,10 @@
+unique_name: Transaction Count
+object_type: metric
+label: Transaction Count
+description: Number of payment transactions in the activity month. Additive period
+  flow.
+dataset: fact_payment_transaction
+column: transaction_count
+calculation_method: sum
+unrelated_dimensions_handling: repeat
+format: '#,##0'

@@ -1,0 +1,9 @@
+unique_name: Non-Performing Facility Count
+object_type: metric
+label: Non-Performing Facility Count
+description: Count of non-performing facilities. Additive.
+dataset: fact_loan_facility_snapshot
+column: is_nonperforming_count
+calculation_method: sum
+unrelated_dimensions_handling: repeat
+format: '#,##0'

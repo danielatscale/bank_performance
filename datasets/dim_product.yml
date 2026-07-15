@@ -1,0 +1,24 @@
+unique_name: dim_product
+object_type: dataset
+label: dim_product
+description: Conformed product dimension across all four lines of business. product_category
+  groups products; snowflakes to dim_line_of_business via lob_id.
+connection_id: Bank BigQuery Connection
+table: dim_product
+columns:
+- name: product_id
+  data_type: long
+  description: Product key.
+- name: product_name
+  data_type: string
+  description: Product display name.
+- name: product_category
+  data_type: string
+  description: Product category, e.g. Checking, Mortgage, Home Equity, Card, CRE,
+    C&I.
+- name: line_of_business
+  data_type: string
+  description: Line of business name.
+- name: lob_id
+  data_type: long
+  description: Line-of-business key.

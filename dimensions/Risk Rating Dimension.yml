@@ -1,0 +1,39 @@
+unique_name: Risk Rating Dimension
+object_type: dimension
+label: Risk Rating Dimension
+type: standard
+description: Regulatory credit risk-rating dimension. rating_grade rolls up to regulatory_class
+  (Pass/Criticized/Classified); is_nonperforming flags NPLs.
+hierarchies:
+- unique_name: Risk Rating Hierarchy
+  label: Risk Rating Hierarchy
+  description: Regulatory Class > Rating Grade.
+  levels:
+  - unique_name: Regulatory Class
+  - unique_name: Rating Grade
+    secondary_attributes:
+    - unique_name: Non-Performing Flag
+      label: Non-Performing
+      description: Flag indicating a facility is non-performing (typically Substandard/Doubtful
+        and/or non-accrual).
+      dataset: dim_risk_rating
+      name_column: is_nonperforming
+      key_columns:
+      - risk_rating_id
+level_attributes:
+- unique_name: Regulatory Class
+  label: Regulatory Class
+  description: 'Supervisory credit classification: Pass, Criticized, or Classified.
+    Classified plus non-accrual drives non-performing analysis.'
+  dataset: dim_risk_rating
+  name_column: regulatory_class
+  key_columns:
+  - regulatory_class
+- unique_name: Rating Grade
+  label: Rating Grade
+  description: Credit risk rating grade.
+  is_unique_key: true
+  dataset: dim_risk_rating
+  name_column: rating_grade
+  key_columns:
+  - risk_rating_id

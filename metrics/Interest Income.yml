@@ -1,0 +1,10 @@
+unique_name: Interest Income
+object_type: metric
+label: Interest Income
+description: Interest income accrued on a facility during the month. Additive period
+  flow.
+dataset: fact_loan_facility_snapshot
+column: interest_income_mtd
+calculation_method: sum
+unrelated_dimensions_handling: repeat
+format: $#,##0

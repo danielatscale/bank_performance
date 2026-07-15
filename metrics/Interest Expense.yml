@@ -1,0 +1,9 @@
+unique_name: Interest Expense
+object_type: metric
+label: Interest Expense
+description: Interest paid on deposits during the month. Additive period flow.
+dataset: fact_deposit_snapshot
+column: interest_expense_mtd
+calculation_method: sum
+unrelated_dimensions_handling: repeat
+format: $#,##0

@@ -1,0 +1,20 @@
+unique_name: Loan Vintage
+object_type: dimension
+label: Loan Vintage
+description: Origination year-month (YYYY-MM) cohort of a loan; used for vintage delinquency
+  curves.
+is_degenerate: true
+hierarchies:
+- unique_name: Loan Vintage Hierarchy
+  label: Loan Vintage Hierarchy
+  levels:
+  - unique_name: Loan Vintage
+level_attributes:
+- unique_name: Loan Vintage
+  label: Loan Vintage
+  description: Origination year-month (YYYY-MM) cohort of a loan; used for vintage
+    delinquency curves.
+  dataset: fact_loan_origination
+  name_column: vintage
+  key_columns:
+  - vintage

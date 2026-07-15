@@ -1,0 +1,14 @@
+unique_name: Undrawn Amount
+object_type: metric
+label: Undrawn Amount
+description: Committed but undrawn credit as of the snapshot (commitment minus outstanding).
+  Semi-additive.
+dataset: fact_loan_facility_snapshot
+column: undrawn_amount
+calculation_method: sum
+unrelated_dimensions_handling: repeat
+semi_additive:
+  position: last
+  relationships:
+  - fact_loan_facility_snapshot_Snapshot_Date
+format: $#,##0

@@ -1,0 +1,10 @@
+unique_name: Loan to Value
+object_type: metric
+label: Loan to Value
+description: Loan principal divided by collateral value at origination, as a ratio.
+  Average, never sum.
+dataset: fact_loan_origination
+column: ltv
+calculation_method: average
+unrelated_dimensions_handling: repeat
+format: '#,##0.00%'

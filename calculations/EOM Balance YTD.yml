@@ -1,0 +1,8 @@
+unique_name: EOM Balance YTD
+object_type: metric_calc
+label: EOM Balance YTD
+description: EOM Balance year-to-date (Snapshot role-play).
+expression: CASE WHEN ISEMPTY([Measures].[EOM Balance]) THEN NULL ELSE Aggregate(PeriodsToDate([Snapshot
+  Date Dimension].[Snapshot Date Hierarchy].[Snapshot Year], [Snapshot Date Dimension].[Snapshot
+  Date Hierarchy].CurrentMember), [Measures].[EOM Balance]) END
+format: $#,##0

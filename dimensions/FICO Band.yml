@@ -1,0 +1,18 @@
+unique_name: FICO Band
+object_type: dimension
+label: FICO Band
+description: FICO score band at origination.
+is_degenerate: true
+hierarchies:
+- unique_name: FICO Band Hierarchy
+  label: FICO Band Hierarchy
+  levels:
+  - unique_name: FICO Band
+level_attributes:
+- unique_name: FICO Band
+  label: FICO Band
+  description: FICO score band at origination.
+  dataset: fact_loan_origination
+  name_column: fico_band
+  key_columns:
+  - fico_band

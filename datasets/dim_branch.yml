@@ -1,0 +1,26 @@
+unique_name: dim_branch
+object_type: dataset
+label: dim_branch
+description: Branch dimension; ~1,000 branches, each belonging to a market. Snowflakes
+  to dim_market via market_id.
+connection_id: Bank BigQuery Connection
+table: dim_branch
+columns:
+- name: branch_id
+  data_type: long
+  description: Branch key.
+- name: branch_name
+  data_type: string
+  description: Branch name.
+- name: branch_type
+  data_type: string
+  description: Financial Center, In-Store, or Private Bank Office.
+- name: market_id
+  data_type: long
+  description: Market this branch belongs to.
+- name: state
+  data_type: string
+  description: Branch state.
+- name: region
+  data_type: string
+  description: Branch region.

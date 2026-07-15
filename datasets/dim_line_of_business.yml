@@ -1,0 +1,16 @@
+unique_name: dim_line_of_business
+object_type: dataset
+label: dim_line_of_business
+description: Conformed line-of-business dimension. Rolls LOB up to Consumer Bank /
+  Commercial Bank segment.
+connection_id: Bank BigQuery Connection
+table: dim_line_of_business
+columns:
+- name: lob_id
+  data_type: long
+  description: Line-of-business key.
+- name: lob_name
+  data_type: string
+- name: segment
+  data_type: string
+  description: Consumer Bank or Commercial Bank.

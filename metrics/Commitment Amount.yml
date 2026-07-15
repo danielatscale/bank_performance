@@ -1,0 +1,14 @@
+unique_name: Commitment Amount
+object_type: metric
+label: Commitment Amount
+description: Total committed credit on a CRE/C&I facility as of the snapshot. Semi-additive
+  balance; do not sum across snapshots.
+dataset: fact_loan_facility_snapshot
+column: commitment_amount
+calculation_method: sum
+unrelated_dimensions_handling: repeat
+semi_additive:
+  position: last
+  relationships:
+  - fact_loan_facility_snapshot_Snapshot_Date
+format: $#,##0

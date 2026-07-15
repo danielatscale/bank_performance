@@ -1,0 +1,19 @@
+unique_name: dim_market
+object_type: dataset
+label: dim_market
+description: Conformed geographic market dimension. region -> state -> market across
+  the bank's 15-state footprint.
+connection_id: Bank BigQuery Connection
+table: dim_market
+columns:
+- name: market_id
+  data_type: long
+  description: Market key.
+- name: market_name
+  data_type: string
+  description: Metro market name.
+- name: state
+  data_type: string
+  description: US state (15-state footprint).
+- name: region
+  data_type: string

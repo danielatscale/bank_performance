@@ -1,0 +1,18 @@
+unique_name: Delinquency Status
+object_type: dimension
+label: Delinquency Status
+description: 'As-of bucket for a consumer loan: Current, 30 DPD, 60 DPD, 90+ DPD.'
+is_degenerate: true
+hierarchies:
+- unique_name: Delinquency Status Hierarchy
+  label: Delinquency Status Hierarchy
+  levels:
+  - unique_name: Delinquency Status
+level_attributes:
+- unique_name: Delinquency Status
+  label: Delinquency Status
+  description: 'As-of bucket for a consumer loan: Current, 30 DPD, 60 DPD, 90+ DPD.'
+  dataset: fact_loan_origination
+  name_column: delinquency_status
+  key_columns:
+  - delinquency_status

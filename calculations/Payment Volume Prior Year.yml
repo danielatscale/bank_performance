@@ -1,0 +1,8 @@
+unique_name: Payment Volume Prior Year
+object_type: metric_calc
+label: Payment Volume Prior Year
+description: Payment Volume, same activity month prior year (Activity role-play).
+expression: CASE WHEN ISEMPTY([Measures].[Payment Volume]) THEN NULL ELSE (ParallelPeriod([Activity
+  Date Dimension].[Activity Date Hierarchy].[Activity Year], 1, [Activity Date Dimension].[Activity
+  Date Hierarchy].CurrentMember), [Measures].[Payment Volume]) END
+format: $#,##0

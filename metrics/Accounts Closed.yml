@@ -1,0 +1,10 @@
+unique_name: Accounts Closed
+object_type: metric
+label: Accounts Closed
+description: Deposit accounts closed during the period; the primary attrition signal.
+  Additive period flow.
+dataset: fact_deposit_snapshot
+column: accounts_closed
+calculation_method: sum
+unrelated_dimensions_handling: repeat
+format: '#,##0'

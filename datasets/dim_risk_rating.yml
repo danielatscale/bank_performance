@@ -1,0 +1,18 @@
+unique_name: dim_risk_rating
+object_type: dataset
+label: dim_risk_rating
+description: Regulatory credit risk-rating dimension. rating_grade rolls up to regulatory_class
+  (Pass/Criticized/Classified); is_nonperforming flags NPLs.
+connection_id: Bank BigQuery Connection
+table: dim_risk_rating
+columns:
+- name: risk_rating_id
+  data_type: long
+  description: Risk-rating key.
+- name: rating_grade
+  data_type: string
+  description: Rating grade, 1-3 Strong through 9 Doubtful.
+- name: regulatory_class
+  data_type: string
+- name: is_nonperforming
+  data_type: boolean

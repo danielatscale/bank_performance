@@ -1,0 +1,56 @@
+unique_name: Product Dimension
+object_type: dimension
+label: Product Dimension
+type: standard
+description: Product hierarchy across lines of business. dim_product snowflakes to
+  dim_line_of_business via lob_id.
+hierarchies:
+- unique_name: Product Hierarchy
+  label: Product Hierarchy
+  description: Segment > Line of Business > Product Category > Product.
+  levels:
+  - unique_name: Segment
+  - unique_name: Line of Business
+  - unique_name: Product Category
+  - unique_name: Product
+level_attributes:
+- unique_name: Segment
+  label: Segment
+  description: Consumer Bank or Commercial Bank.
+  dataset: dim_line_of_business
+  name_column: segment
+  key_columns:
+  - segment
+- unique_name: Line of Business
+  label: Line of Business
+  description: 'KeyBank reporting line of business: Retail Deposits, Consumer Lending,
+    Commercial Payments, Commercial Real Estate, Middle Market Lending. Rolls up to
+    segment (Consumer Bank / Commercial Bank).'
+  is_unique_key: true
+  dataset: dim_line_of_business
+  name_column: lob_name
+  key_columns:
+  - lob_id
+- unique_name: Product Category
+  label: Product Category
+  description: Product grouping within the line of business.
+  dataset: dim_product
+  name_column: product_category
+  key_columns:
+  - product_category
+- unique_name: Product
+  label: Product
+  description: Individual product.
+  is_unique_key: true
+  dataset: dim_product
+  name_column: product_name
+  key_columns:
+  - product_id
+relationships:
+- from:
+    dataset: dim_product
+    join_columns:
+    - lob_id
+  to:
+    level: Line of Business
+  type: snowflake

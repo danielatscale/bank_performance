@@ -1,0 +1,8 @@
+unique_name: Payment Volume YTD
+object_type: metric_calc
+label: Payment Volume YTD
+description: Payment Volume year-to-date (Activity role-play).
+expression: CASE WHEN ISEMPTY([Measures].[Payment Volume]) THEN NULL ELSE Aggregate(PeriodsToDate([Activity
+  Date Dimension].[Activity Date Hierarchy].[Activity Year], [Activity Date Dimension].[Activity
+  Date Hierarchy].CurrentMember), [Measures].[Payment Volume]) END
+format: $#,##0
